@@ -1,0 +1,9 @@
+# Local job-hunting data (contains personal information — NEVER commit)
+/data/
+/附件/
+/chrome-profile/
+
+# Node / OS noise
+node_modules/
+.DS_Store
+Thumbs.db
