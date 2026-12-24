@@ -83,7 +83,7 @@ Picker UI 结构：年份显示（如 "2024年"） + 3 个按钮（prev/??/next�
 
 ### apply 页（`/resume/<id>/apply`）专属坑
 
-apply 页是**一次性投递表单，不自动保存**——浏览器崩溃（`Target crashed`）后刷新表单全空，需重新上传 PDF 解析并全部重填。填完务必尽快交用户确认并提交。
+apply 页是**一次性投递表单，不自动保存**——浏览器崩溃（`Target crashed`）后刷新表单全空，需重新上传 PDF 解析并全部重填。填完务必尽快交用户本人确认并点击提交（agent 不得代点）。
 
 ### 起止时间选择器（`atsx-date-picker-period-month`）
 

@@ -35,12 +35,24 @@ function warnIfDataIsNotIgnored() {
     });
     if (top.error || top.status !== 0 || !top.stdout) return;
     const repoRoot = top.stdout.trim();
-    const rel = path.relative(repoRoot, path.join(DATA_DIR, 'profile.json'));
-    const check = spawnSync('git', ['-C', repoRoot, 'check-ignore', '-q', '--', rel], {
-      stdio: 'ignore'
+    const probes = [
+      path.join(DATA_DIR, 'profile.json'),
+      path.join(DATA_DIR, 'applications.json'),
+      path.join(DATA_DIR, 'changelog.json'),
+      path.join(DATA_DIR, 'profile-versions', 'v1.json'),
+      path.join(repoRoot, '附件', '证件照.jpg'),
+      path.join(repoRoot, 'chrome-profile', 'Default', 'Cookies')
+    ];
+    const missing = probes.filter((probe) => {
+      const rel = path.relative(repoRoot, probe);
+      return spawnSync('git', ['-C', repoRoot, 'check-ignore', '-q', '--', rel], {
+        stdio: 'ignore'
+      }).status === 1;
     });
-    if (check.status === 1) {
-      console.warn('\n[!] 警告: data/ 还没有被 .gitignore 忽略。个人资料包含敏感信息，请先把以下内容加入工作区根目录的 .gitignore:');
+    if (missing.length > 0) {
+      console.warn('\n[!] 警告: 以下敏感路径还没有被 .gitignore 忽略:');
+      for (const probe of missing) console.warn('    ' + path.relative(repoRoot, probe));
+      console.warn('请先把以下内容加入工作区根目录的 .gitignore:');
       console.warn('    /data/\n    /附件/\n    /chrome-profile/\n');
     }
   } catch (e) {
