@@ -1,13 +1,12 @@
 @echo off
-REM 手动启动带调试端口的 Chrome（验证码/防检测场景使用）
-REM 用法：双击运行，或命令行执行 start-browser.bat [URL]
+REM 手动启动带调试端口的 Chrome（验证码/手动登录场景使用）
+REM 用法：双击运行，只打开空白页。本脚本不接收 URL 参数（避免命令行注入）。
+REM 需要指定 URL 时请运行：node "%~dp0start-browser.js" "https://example.com"
 REM 启动后浏览器带有 --remote-debugging-port=9222，MCP 可附加；登录态保存在工作区 chrome-profile
 REM 环境变量可覆盖：CHROME_PATH（chrome.exe）、CHROME_PROFILE_DIR（用户数据目录）
 setlocal
 
 set "PORT=9222"
-set "URL=%1"
-if "%URL%"=="" set "URL=about:blank"
 
 if not "%CHROME_PATH%"=="" (
   set "CHROME=%CHROME_PATH%"
@@ -32,4 +31,4 @@ if not defined PROFILE (
 
 echo [start-browser] 启动 Chrome (port %PORT%, chrome-profile)...
 echo 提示：验证码/手动登录请在此窗口完成；完成后保持窗口开启，勿刷新
-"%CHROME%" --remote-debugging-port=%PORT% --user-data-dir="%PROFILE%" "%URL%"
+"%CHROME%" --remote-debugging-port=%PORT% --user-data-dir="%PROFILE%" about:blank

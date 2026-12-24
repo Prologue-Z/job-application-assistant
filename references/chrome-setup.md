@@ -26,7 +26,7 @@
 }
 ```
 
-启动器行为自适应：9222 端口已有浏览器则直接附加，否则用工作区根 `chrome-profile/` 自动启动带调试端口的 Chrome。可用环境变量 `CHROME_PATH` / `CHROME_PROFILE_DIR` 覆盖默认路径（启动器内逐级上溯定位工作区根）。
+启动器行为自适应：9222 端口已有浏览器则直接附加，否则用工作区根 `chrome-profile/` 自动启动带调试端口的 Chrome。可用环境变量 `CHROME_PATH` / `CHROME_PROFILE_DIR` 覆盖默认路径（启动器内逐级上溯定位工作区根）。启动器固定使用 `chrome-devtools-mcp@1.17.0`，并关闭 usage statistics、CrUX 与更新检查。9222 是未认证的本机调试端口，只应连接你信任的专用 Chrome 实例；不要在日常浏览器上开启该端口。
 
 旧方式（`npx chrome-devtools-mcp --userDataDir=...`）也可用，但无 9222 自适应与手动浏览器接管能力，不推荐。
 
@@ -62,5 +62,5 @@
 - 可能需要代理，使用 `--proxyServer` 参数
 
 **MCP 连接失败**：
-- 确保 chrome-devtools-mcp 已安装：`npm install -g chrome-devtools-mcp`
+- 启动器会通过 `npx -y` 下载固定版本 `chrome-devtools-mcp@1.17.0`；需要 Node.js 20.19+ 且网络可访问 npm registry
 - 检查端口是否冲突

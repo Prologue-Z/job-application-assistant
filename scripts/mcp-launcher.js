@@ -28,6 +28,8 @@ function resolveProfileDir() {
 }
 const PROFILE_DIR = resolveProfileDir();
 const DEBUG_PORT = 9222;
+// 固定到已验证的版本；升级时请同步 README 并重新测试。
+const CHROME_DEVTOOLS_MCP_VERSION = '1.17.0';
 const MCP_PORT_URL = `http://127.0.0.1:${DEBUG_PORT}`;
 
 function checkPort(port) {
@@ -62,7 +64,7 @@ async function main() {
     chrome.unref();
     browserReady = await waitForPort(DEBUG_PORT);
     if (!browserReady) {
-      console.error('[mcp-launcher] 浏览器启动失败或调试端口未就绪，请手动运行 start-browser.bat');
+      console.error('[mcp-launcher] 浏览器启动失败或调试端口未就绪，请手动运行 node scripts/start-browser.js');
     } else {
       console.error('[mcp-launcher] 浏览器已就绪');
     }
@@ -72,9 +74,21 @@ async function main() {
 
   // 以附加模式启动 chrome-devtools-mcp（stdio 继承，MCP 协议走 stdin/stdout）
   // Windows 下 npx 是 .cmd，需 shell:true 才能 spawn
-  const mcp = spawn('npx', ['chrome-devtools-mcp', `--browser-url=${MCP_PORT_URL}`], {
+  // 关闭 usage statistics / CrUX / update checks，避免未披露的网络外发。
+  const mcp = spawn('npx', [
+    '-y',
+    `chrome-devtools-mcp@${CHROME_DEVTOOLS_MCP_VERSION}`,
+    `--browser-url=${MCP_PORT_URL}`,
+    '--no-usage-statistics',
+    '--no-performance-crux'
+  ], {
     stdio: 'inherit',
-    shell: process.platform === 'win32'
+    shell: process.platform === 'win32',
+    env: {
+      ...process.env,
+      CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: '1',
+      CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1'
+    }
   });
   mcp.on('error', (err) => {
     console.error('[mcp-launcher] 启动 chrome-devtools-mcp 失败:', err.message);

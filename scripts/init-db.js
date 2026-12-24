@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 function resolveDataDir() {
   if (process.env.DATA_DIR) return process.env.DATA_DIR;
@@ -25,6 +26,27 @@ function resolveDataDir() {
   }
 }
 const DATA_DIR = resolveDataDir();
+
+function warnIfDataIsNotIgnored() {
+  try {
+    const top = spawnSync('git', ['-C', DATA_DIR, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    });
+    if (top.error || top.status !== 0 || !top.stdout) return;
+    const repoRoot = top.stdout.trim();
+    const rel = path.relative(repoRoot, path.join(DATA_DIR, 'profile.json'));
+    const check = spawnSync('git', ['-C', repoRoot, 'check-ignore', '-q', '--', rel], {
+      stdio: 'ignore'
+    });
+    if (check.status === 1) {
+      console.warn('\n[!] 警告: data/ 还没有被 .gitignore 忽略。个人资料包含敏感信息，请先把以下内容加入工作区根目录的 .gitignore:');
+      console.warn('    /data/\n    /附件/\n    /chrome-profile/\n');
+    }
+  } catch (e) {
+    // git 不可用或 DATA_DIR 不在仓库中：不做阻断，README 仍有明确提醒。
+  }
+}
 
 const PROFILE_TEMPLATE = {
   meta: {
@@ -103,6 +125,7 @@ function ensureDir(dir) {
 
 function initDB() {
   ensureDir(DATA_DIR);
+  warnIfDataIsNotIgnored();
 
   const profilePath = path.join(DATA_DIR, 'profile.json');
   const applicationsPath = path.join(DATA_DIR, 'applications.json');
