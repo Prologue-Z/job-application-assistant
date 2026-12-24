@@ -9,9 +9,9 @@
 
 ## 配置步骤
 
-### 1. 在 Claude Code 中添加 MCP Server
+### 1. 在 Agent 中添加 MCP Server（以 Claude Code 为例）
 
-编辑项目根目录 `.mcp.json`（Claude Code 实际加载它；`.claude/mcp.json` 已废弃勿再创建），将 chrome-devtools 指向本技能内置的启动器：
+Claude Code 读取项目根目录的 `.mcp.json`（不是 `.claude/mcp.json`）。编辑它，将 chrome-devtools 指向本技能内置的启动器；其他 agent 请按自己的 MCP 配置方式添加同样的 command / args：
 
 ```json
 {
@@ -32,7 +32,7 @@
 
 ### 2. 启动并首次登录
 
-1. 启动 Claude Code（MCP server 会自动启动专用 Chrome）
+1. 启动你的 Agent（MCP server 会自动启动专用 Chrome；Claude Code 启动后会自动拉起已配置的 MCP）
 2. 使用此 skill 打开需要填写的招聘网站
 3. 在专用 Chrome 窗口中手动登录各招聘网站
 4. 登录态会自动保存到 `chrome-profile/` 目录

@@ -3,7 +3,7 @@
 // 逻辑：检测 127.0.0.1:9222 是否有浏览器在监听
 //   - 有 → 直接以 --browser-url 模式启动 chrome-devtools-mcp（附加到已运行浏览器）
 //   - 无 → 先用 chrome-profile 启动带调试端口的浏览器，就绪后再附加
-// 配置为 .mcp.json 的 command，由 Claude Code 拉起。
+// 在 agent 的 MCP 配置中作为 command 启动（Claude Code 示例见 README / references/chrome-setup.md）。
 
 const { spawn } = require('child_process');
 const fs = require('fs');

@@ -24,18 +24,18 @@ description: |-
 
 每次触发时首先确认：
 
-1. **chrome-devtools-mcp 可用**：MCP 工具列表中应有 `mcp__chrome_devtools__navigate_page` 等工具。没有则提醒用户配置。
+1. **chrome-devtools-mcp 可用**：MCP 工具列表中应有 Chrome DevTools 的 `navigate_page` / `take_snapshot` 等工具（如 Claude Code 中的 `mcp__chrome_devtools__navigate_page`）。不同 agent 的工具名或前缀可能不同；没有则提醒用户配置。
 2. **数据库文件存在**：`data/profile.json` 和 `data/applications.json`。不存在则运行 `scripts/init-db.js`。
 3. **浏览器可用**：先 `list_pages` 确认 MCP 已附加浏览器。报「浏览器未运行/无法连接」时，见下方「浏览器启动模式」章节处理。
 
 ### MCP 配置文件位置
 
-- **Claude Code 实际加载的是项目根目录 `.mcp.json`**（不是 `.claude/mcp.json`）。修改 MCP 配置只改根目录文件；`.claude/mcp.json` 已废弃勿再创建。
-- 改配置后需要用户执行 `/mcp` 重连生效，必要时先终止残留的 chrome-devtools-mcp 进程。
+- 不同 agent 的 MCP 配置方式不同：Claude Code 读取项目根目录 `.mcp.json`（不是 `.claude/mcp.json`）；其他 agent 请使用自己的 MCP 配置入口，并把 `chrome-devtools` 指向 `scripts/mcp-launcher.js`。
+- 改配置后需要用户重启 agent 或重连 MCP 生效（Claude Code 可执行 `/mcp`），必要时先终止残留的 chrome-devtools-mcp 进程。
 
 ### 浏览器启动模式（自适应）
 
-chrome-devtools MCP 由技能内 `scripts/mcp-launcher.js` 启动（工作区 `.mcp.json` 将其配置为启动命令），行为：
+chrome-devtools MCP 由技能内 `scripts/mcp-launcher.js` 启动（在 agent 的 MCP 配置中设为启动命令；Claude Code 的 `.mcp.json` 示例见 README），行为：
 
 - **9222 端口已有浏览器** → 直接附加（用户手动启动的浏览器，登录态/验证状态保留）
 - **无浏览器** → 自动用 chrome-profile 启动带调试端口的 Chrome，就绪后附加
@@ -189,7 +189,7 @@ mcp__chrome_devtools__navigate_page(url="<URL>")
    - **preference**（期望薪资/意向地点等）→ 给默认值待确认
    - **skip（弱相关非必填）**：命中「关键规则 → 非必填弱相关信息一律跳过」清单的字段 → 跳过：不填、不问、不查 profile
    - **全新未知且强相关**（各学历成绩绩点、竞赛获奖作品名等 profile 没有、但表单必填或企业真正在意的）→ 需要问用户
-4. **对"未知且强相关"字段用 `AskUserQuestion` 批量询问**（能给选项的给选项，自由值让用户填），**拿齐后再统一填写**，不要边填边零散追问。skip 类字段不进入提问。
+4. **对"未知且强相关"字段用 agent 的提问/选择工具批量询问**（如 Claude Code 的 `AskUserQuestion`；能给选项的给选项，自由值让用户填），**拿齐后再统一填写**，不要边填边零散追问。skip 类字段不进入提问。
 5. 填写中途才冒出的**依赖字段/新词条**，同样先告知用户、问清值，再填并按步骤 6 记录进 profile。
 
 ### 步骤 4：字段匹配

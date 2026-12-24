@@ -141,6 +141,6 @@ antd-mobile 的日期是 `.am-picker`（年/月/日三列 `.am-picker-col`），
 1. 进入审阅页，`evaluate_script` 列出所有 section 及 `incomplete` 状态、多记录 section 的条目。
 2. 逐个进 section 编辑页，`take_snapshot` + 查 `.icon-bitian` 列出必填字段。
 3. 把字段分三类：**能从 profile 匹配** / **preference 给默认待确认** / **全新未知**。
-4. 对"未知"字段用 **AskUserQuestion 批量询问**（身高体重、婚恋、家庭成员、成绩绩点等），拿到后再统一填。
+4. 对"未知"字段用 **agent 的提问工具（如 AskUserQuestion）批量询问**（身高体重、婚恋、家庭成员、成绩绩点等），拿到后再统一填。
 5. 每个 section：先文本域 `setInput` → 下拉 `selectDropdown` → 日期 `setDate` → 勾选声明 → 「保存」→ 回审阅页核对。
 6. 全部完成后按 SKILL 步骤 7 记录投递；**成绩单等文件上传交给用户手动完成**，不自动提交表单。
